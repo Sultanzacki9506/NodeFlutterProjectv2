@@ -47,18 +47,25 @@ class _SampahFormPageState extends State<SampahFormPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(
-              "Gagal mengambil gambar: $e",
-              style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                color: Colors.black,
-              ),
+            content: Row(
+              children: [
+                const Icon(Icons.error_outline, color: Colors.white, size: 20),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    "Gagal mengambil gambar: $e",
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w500,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ],
             ),
-            backgroundColor: AppColors.accentPink,
+            backgroundColor: AppColors.accentRose,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
-              side: const BorderSide(color: AppColors.borderColor, width: 2),
+              borderRadius: BorderRadius.circular(12),
             ),
           ),
         );
@@ -83,36 +90,50 @@ class _SampahFormPageState extends State<SampahFormPage> {
           Navigator.pop(context, true);
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: const Text(
-                "✓ Berhasil disimpan",
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black,
-                ),
+              content: const Row(
+                children: [
+                  Icon(
+                    Icons.check_circle_outline,
+                    color: Colors.white,
+                    size: 20,
+                  ),
+                  SizedBox(width: 12),
+                  Text(
+                    "Berhasil disimpan",
+                    style: TextStyle(
+                      fontWeight: FontWeight.w500,
+                      color: Colors.white,
+                    ),
+                  ),
+                ],
               ),
-              backgroundColor: AppColors.accentYellow,
+              backgroundColor: AppColors.primaryGreen,
               behavior: SnackBarBehavior.floating,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-                side: const BorderSide(color: AppColors.borderColor, width: 2),
+                borderRadius: BorderRadius.circular(12),
               ),
             ),
           );
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: const Text(
-                "✗ Gagal menyimpan data",
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                ),
+              content: const Row(
+                children: [
+                  Icon(Icons.error_outline, color: Colors.white, size: 20),
+                  SizedBox(width: 12),
+                  Text(
+                    "Gagal menyimpan data",
+                    style: TextStyle(
+                      fontWeight: FontWeight.w500,
+                      color: Colors.white,
+                    ),
+                  ),
+                ],
               ),
-              backgroundColor: AppColors.accentPink,
+              backgroundColor: AppColors.accentRose,
               behavior: SnackBarBehavior.floating,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-                side: const BorderSide(color: AppColors.borderColor, width: 2),
+                borderRadius: BorderRadius.circular(12),
               ),
             ),
           );
@@ -131,44 +152,35 @@ class _SampahFormPageState extends State<SampahFormPage> {
         title: Row(
           children: [
             Container(
-              width: 32,
-              height: 32,
+              width: 36,
+              height: 36,
               decoration: BoxDecoration(
-                color: isEdit ? AppColors.accentYellow : AppColors.primaryGreen,
-                border: Border.all(color: AppColors.borderColor, width: 2),
-                borderRadius: BorderRadius.circular(8),
-                boxShadow: const [
-                  BoxShadow(
-                    color: AppColors.borderColor,
-                    offset: Offset(2, 2),
-                    blurRadius: 0,
-                  ),
-                ],
+                color: isEdit
+                    ? AppColors.accentAmber.withValues(alpha: 0.1)
+                    : AppColors.primaryGreen.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(
-                isEdit ? Icons.edit : Icons.add,
-                size: 18,
-                color: isEdit ? AppColors.borderColor : Colors.white,
+                isEdit ? Icons.edit_outlined : Icons.add_rounded,
+                size: 20,
+                color: isEdit ? AppColors.accentAmber : AppColors.primaryGreen,
               ),
             ),
             const SizedBox(width: 12),
             Text(
-              isEdit ? "EDIT DATA" : "TAMBAH DATA",
+              isEdit ? "Edit Data" : "Tambah Data",
               style: const TextStyle(
-                fontWeight: FontWeight.w900,
-                fontSize: 18,
-                letterSpacing: 1,
+                fontWeight: FontWeight.w700,
+                fontSize: 17,
+                color: AppColors.textPrimary,
               ),
             ),
           ],
         ),
         backgroundColor: AppColors.bgColor,
-        foregroundColor: AppColors.borderColor,
+        foregroundColor: AppColors.textPrimary,
         elevation: 0,
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(3),
-          child: Container(height: 3, color: AppColors.borderColor),
-        ),
+        scrolledUnderElevation: 0,
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
@@ -177,76 +189,96 @@ class _SampahFormPageState extends State<SampahFormPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Label section
+              // === SECTION LABEL ===
               Container(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 6,
+                  horizontal: 14,
+                  vertical: 8,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.accentYellow,
-                  border: Border.all(color: AppColors.borderColor, width: 2),
-                  borderRadius: BorderRadius.circular(8),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: AppColors.borderColor,
-                      offset: Offset(2, 2),
-                      blurRadius: 0,
+                  color: AppColors.primaryGreen.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.info_outline_rounded,
+                      size: 16,
+                      color: AppColors.primaryGreen,
+                    ),
+                    SizedBox(width: 8),
+                    Text(
+                      "Informasi Sampah",
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 13,
+                        color: AppColors.primaryGreen,
+                      ),
                     ),
                   ],
-                ),
-                child: const Text(
-                  "INFORMASI SAMPAH",
-                  style: TextStyle(
-                    fontWeight: FontWeight.w900,
-                    fontSize: 12,
-                    letterSpacing: 1,
-                  ),
                 ),
               ),
               const SizedBox(height: 20),
 
-              // Input nama sampah
+              // === INPUT NAMA SAMPAH ===
               Container(
                 decoration: BoxDecoration(
                   color: AppColors.cardColor,
-                  border: Border.all(color: AppColors.borderColor, width: 3),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(20),
                   boxShadow: const [
                     BoxShadow(
-                      color: AppColors.borderColor,
-                      offset: Offset(4, 4),
-                      blurRadius: 0,
+                      color: AppColors.shadowColor,
+                      blurRadius: 16,
+                      offset: Offset(0, 4),
                     ),
                   ],
                 ),
                 child: TextFormField(
                   controller: _controller,
                   style: const TextStyle(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 16,
-                    color: AppColors.borderColor,
+                    fontWeight: FontWeight.w500,
+                    fontSize: 15,
+                    color: AppColors.textPrimary,
                   ),
-                  decoration: const InputDecoration(
-                    labelText: "NAMA SAMPAH",
-                    labelStyle: TextStyle(
-                      color: Color(0xFF666666),
-                      fontWeight: FontWeight.bold,
-                      fontSize: 13,
+                  decoration: InputDecoration(
+                    labelText: "Nama Sampah",
+                    labelStyle: const TextStyle(
+                      color: AppColors.textSecondary,
+                      fontWeight: FontWeight.w500,
                     ),
-                    prefixIcon: Icon(
+                    prefixIcon: const Icon(
                       Icons.recycling,
-                      color: AppColors.borderColor,
-                      size: 22,
+                      color: AppColors.textTertiary,
+                      size: 20,
                     ),
-                    border: InputBorder.none,
-                    contentPadding: EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 16,
+                    filled: true,
+                    fillColor: AppColors.cardColor,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(20),
+                      borderSide: BorderSide.none,
                     ),
-                    errorStyle: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.accentPink,
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(20),
+                      borderSide: BorderSide.none,
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(20),
+                      borderSide: const BorderSide(
+                        color: AppColors.primaryGreen,
+                        width: 1.5,
+                      ),
+                    ),
+                    errorBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(20),
+                      borderSide: const BorderSide(
+                        color: AppColors.accentRose,
+                        width: 1.5,
+                      ),
+                    ),
+                    errorStyle: const TextStyle(
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.accentRose,
                     ),
                   ),
                   validator: (value) => value == null || value.trim().isEmpty
@@ -256,18 +288,23 @@ class _SampahFormPageState extends State<SampahFormPage> {
               ),
               const SizedBox(height: 24),
 
-              // Label foto
+              // === LABEL FOTO ===
               const Text(
-                "FOTO SAMPAH",
+                "Foto Sampah",
                 style: TextStyle(
-                  fontWeight: FontWeight.w900,
-                  fontSize: 13,
-                  letterSpacing: 1,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 14,
+                  color: AppColors.textPrimary,
                 ),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 4),
+              const Text(
+                "Opsional — tap area di bawah untuk memilih foto",
+                style: TextStyle(fontSize: 13, color: AppColors.textTertiary),
+              ),
+              const SizedBox(height: 12),
 
-              // Area foto neobrutalism
+              // === AREA FOTO ===
               GestureDetector(
                 onTap: _pickImage,
                 child: Container(
@@ -275,53 +312,89 @@ class _SampahFormPageState extends State<SampahFormPage> {
                   width: double.infinity,
                   decoration: BoxDecoration(
                     color: AppColors.cardColor,
-                    border: Border.all(color: AppColors.borderColor, width: 3),
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(20),
                     boxShadow: const [
                       BoxShadow(
-                        color: AppColors.borderColor,
-                        offset: Offset(4, 4),
-                        blurRadius: 0,
+                        color: AppColors.shadowColor,
+                        blurRadius: 16,
+                        offset: Offset(0, 4),
                       ),
                     ],
+                    border: _image == null
+                        ? Border.all(
+                            color: AppColors.dividerColor,
+                            width: 1.5,
+                            strokeAlign: BorderSide.strokeAlignInside,
+                          )
+                        : null,
                   ),
                   child: _image != null
                       ? ClipRRect(
-                          borderRadius: BorderRadius.circular(11),
-                          child: Image.file(
-                            _image!,
-                            fit: BoxFit.cover,
-                            width: double.infinity,
+                          borderRadius: BorderRadius.circular(20),
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              Image.file(_image!, fit: BoxFit.cover),
+                              // Overlay ganti foto
+                              Positioned(
+                                bottom: 12,
+                                right: 12,
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 6,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.black.withValues(alpha: 0.6),
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: const Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        Icons.camera_alt_outlined,
+                                        size: 14,
+                                        color: Colors.white,
+                                      ),
+                                      SizedBox(width: 6),
+                                      Text(
+                                        "Ganti",
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: Colors.white,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         )
                       : Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Container(
-                              width: 60,
-                              height: 60,
+                              width: 56,
+                              height: 56,
                               decoration: BoxDecoration(
-                                color: AppColors.bgColor,
-                                border: Border.all(
-                                  color: AppColors.borderColor,
-                                  width: 2,
-                                ),
-                                borderRadius: BorderRadius.circular(12),
+                                color: AppColors.surfaceColor,
+                                borderRadius: BorderRadius.circular(16),
                               ),
                               child: const Icon(
-                                Icons.add_a_photo,
-                                size: 30,
-                                color: AppColors.borderColor,
+                                Icons.add_a_photo_outlined,
+                                size: 26,
+                                color: AppColors.textTertiary,
                               ),
                             ),
-                            const SizedBox(height: 10),
+                            const SizedBox(height: 12),
                             const Text(
-                              "TAP UNTUK PILIH FOTO",
+                              "Tap untuk pilih foto",
                               style: TextStyle(
-                                fontWeight: FontWeight.w700,
-                                fontSize: 12,
-                                color: Color(0xFF888888),
-                                letterSpacing: 1,
+                                fontWeight: FontWeight.w500,
+                                fontSize: 13,
+                                color: AppColors.textTertiary,
                               ),
                             ),
                           ],
@@ -330,54 +403,39 @@ class _SampahFormPageState extends State<SampahFormPage> {
               ),
               const SizedBox(height: 36),
 
-              // Tombol Simpan
+              // === TOMBOL SIMPAN ===
               SizedBox(
                 width: double.infinity,
-                height: 56,
-                child: GestureDetector(
-                  onTap: _isLoading ? null : _saveData,
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 100),
-                    decoration: BoxDecoration(
-                      color: _isLoading
-                          ? AppColors.primaryGreen.withValues(alpha: 0.7)
-                          : AppColors.primaryGreen,
-                      border: Border.all(
-                        color: AppColors.borderColor,
-                        width: 3,
-                      ),
-                      borderRadius: BorderRadius.circular(12),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.borderColor,
-                          offset: _isLoading
-                              ? const Offset(1, 1)
-                              : const Offset(5, 5),
-                          blurRadius: 0,
-                        ),
-                      ],
+                height: 54,
+                child: ElevatedButton(
+                  onPressed: _isLoading ? null : _saveData,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primaryGreen,
+                    disabledBackgroundColor: AppColors.primaryGreen.withValues(
+                      alpha: 0.6,
                     ),
-                    child: Center(
-                      child: _isLoading
-                          ? const SizedBox(
-                              height: 24,
-                              width: 24,
-                              child: CircularProgressIndicator(
-                                color: Colors.white,
-                                strokeWidth: 3,
-                              ),
-                            )
-                          : const Text(
-                              "SIMPAN DATA →",
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: 2,
-                              ),
-                            ),
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
                     ),
                   ),
+                  child: _isLoading
+                      ? const SizedBox(
+                          height: 22,
+                          width: 22,
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 2.5,
+                          ),
+                        )
+                      : Text(
+                          isEdit ? "Simpan Perubahan" : "Simpan Data",
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                 ),
               ),
             ],

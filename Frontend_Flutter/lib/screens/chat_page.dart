@@ -71,34 +71,35 @@ class _ChatPageState extends State<ChatPage> {
     super.dispose();
   }
 
-  // Widget chat bubble bergaya Neobrutalism
+  // Widget chat bubble bergaya Bento Grid
   Widget _buildChatBubble(String text, bool isUser) {
     return Align(
       alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
         constraints: BoxConstraints(
-          maxWidth: MediaQuery.of(context).size.width * 0.75,
+          maxWidth: MediaQuery.of(context).size.width * 0.78,
         ),
-        margin: const EdgeInsets.symmetric(vertical: 6),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        margin: const EdgeInsets.symmetric(vertical: 5),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
         decoration: BoxDecoration(
-          color: isUser ? AppColors.accentYellow : AppColors.cardColor,
-          border: Border.all(color: AppColors.borderColor, width: 2.5),
+          color: isUser ? AppColors.primaryGreen : AppColors.cardColor,
           borderRadius: BorderRadius.only(
-            topLeft: const Radius.circular(14),
-            topRight: const Radius.circular(14),
+            topLeft: const Radius.circular(20),
+            topRight: const Radius.circular(20),
             bottomLeft: isUser
-                ? const Radius.circular(14)
-                : const Radius.circular(4),
+                ? const Radius.circular(20)
+                : const Radius.circular(6),
             bottomRight: isUser
-                ? const Radius.circular(4)
-                : const Radius.circular(14),
+                ? const Radius.circular(6)
+                : const Radius.circular(20),
           ),
           boxShadow: [
             BoxShadow(
-              color: AppColors.borderColor,
-              offset: isUser ? const Offset(3, 3) : const Offset(-3, 3),
-              blurRadius: 0,
+              color: isUser
+                  ? AppColors.primaryGreen.withValues(alpha: 0.2)
+                  : AppColors.shadowColor,
+              blurRadius: 12,
+              offset: const Offset(0, 4),
             ),
           ],
         ),
@@ -106,26 +107,38 @@ class _ChatPageState extends State<ChatPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Label pengirim
-            Text(
-              isUser ? "KAMU" : "BOT",
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 1,
-                color: isUser
-                    ? AppColors.borderColor.withValues(alpha: 0.5)
-                    : AppColors.primaryGreen,
-              ),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  isUser ? Icons.person : Icons.smart_toy_outlined,
+                  size: 12,
+                  color: isUser
+                      ? Colors.white.withValues(alpha: 0.7)
+                      : AppColors.primaryGreen,
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  isUser ? "Kamu" : "Bot",
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: isUser
+                        ? Colors.white.withValues(alpha: 0.7)
+                        : AppColors.primaryGreen,
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 6),
             // Isi pesan
             Text(
               text,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: AppColors.borderColor,
-                height: 1.4,
+                fontWeight: FontWeight.w400,
+                color: isUser ? Colors.white : AppColors.textPrimary,
+                height: 1.5,
               ),
             ),
           ],
@@ -140,61 +153,37 @@ class _ChatPageState extends State<ChatPage> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          // Ikon chatbot dengan border neobrutalism
+          // Ikon chatbot
           Container(
             width: 80,
             height: 80,
             decoration: BoxDecoration(
-              color: AppColors.accentBlue,
-              border: Border.all(color: AppColors.borderColor, width: 3),
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: const [
-                BoxShadow(
-                  color: AppColors.borderColor,
-                  offset: Offset(4, 4),
-                  blurRadius: 0,
-                ),
-              ],
+              color: AppColors.accentBlue.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(24),
             ),
             child: const Icon(
               Icons.smart_toy_outlined,
-              size: 42,
-              color: Colors.white,
+              size: 40,
+              color: AppColors.accentBlue,
             ),
           ),
-          const SizedBox(height: 20),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            decoration: BoxDecoration(
-              color: AppColors.accentYellow,
-              border: Border.all(color: AppColors.borderColor, width: 2),
-              borderRadius: BorderRadius.circular(8),
-              boxShadow: const [
-                BoxShadow(
-                  color: AppColors.borderColor,
-                  offset: Offset(3, 3),
-                  blurRadius: 0,
-                ),
-              ],
-            ),
-            child: const Text(
-              "TANYA APA SAJA!",
-              style: TextStyle(
-                fontWeight: FontWeight.w900,
-                fontSize: 14,
-                letterSpacing: 1,
-                color: AppColors.borderColor,
-              ),
-            ),
-          ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 24),
           const Text(
-            "Ketik pertanyaan tentang\nbank sampah di bawah ↓",
+            "Tanya apa saja!",
+            style: TextStyle(
+              fontWeight: FontWeight.w700,
+              fontSize: 18,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            "Ketik pertanyaan tentang\nbank sampah di bawah",
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: Color(0xFF888888),
-              fontWeight: FontWeight.w600,
-              fontSize: 13,
+              color: AppColors.textTertiary,
+              fontSize: 14,
+              height: 1.5,
             ),
           ),
         ],
@@ -202,37 +191,40 @@ class _ChatPageState extends State<ChatPage> {
     );
   }
 
-  // Widget indikator typing bergaya neobrutalism
+  // Widget indikator typing
   Widget _buildTypingIndicator() {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(
-        color: AppColors.accentPink.withValues(alpha: 0.3),
-        border: Border.all(color: AppColors.borderColor, width: 2),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const SizedBox(
-            width: 16,
-            height: 16,
-            child: CircularProgressIndicator(
-              color: AppColors.borderColor,
-              strokeWidth: 2.5,
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceColor,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              width: 16,
+              height: 16,
+              child: CircularProgressIndicator(
+                color: AppColors.primaryGreen,
+                strokeWidth: 2,
+                backgroundColor: AppColors.primaryGreen.withValues(alpha: 0.2),
+              ),
             ),
-          ),
-          const SizedBox(width: 10),
-          const Text(
-            "Bot sedang mengetik...",
-            style: TextStyle(
-              fontWeight: FontWeight.w700,
-              fontSize: 12,
-              color: AppColors.borderColor,
+            const SizedBox(width: 10),
+            const Text(
+              "Bot sedang mengetik...",
+              style: TextStyle(
+                fontWeight: FontWeight.w500,
+                fontSize: 13,
+                color: AppColors.textSecondary,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -244,52 +236,60 @@ class _ChatPageState extends State<ChatPage> {
       appBar: AppBar(
         title: Row(
           children: [
-            // Mini icon neobrutalism
             Container(
-              width: 32,
-              height: 32,
+              width: 36,
+              height: 36,
               decoration: BoxDecoration(
-                color: AppColors.accentBlue,
-                border: Border.all(color: AppColors.borderColor, width: 2),
-                borderRadius: BorderRadius.circular(8),
-                boxShadow: const [
-                  BoxShadow(
-                    color: AppColors.borderColor,
-                    offset: Offset(2, 2),
-                    blurRadius: 0,
-                  ),
-                ],
+                color: AppColors.accentBlue.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(12),
               ),
-              child: const Icon(Icons.smart_toy, size: 18, color: Colors.white),
+              child: const Icon(
+                Icons.smart_toy_outlined,
+                size: 20,
+                color: AppColors.accentBlue,
+              ),
             ),
             const SizedBox(width: 12),
-            const Text(
-              "TANYA BOT",
-              style: TextStyle(
-                fontWeight: FontWeight.w900,
-                fontSize: 18,
-                letterSpacing: 1,
-              ),
+            const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  "Tanya Bot",
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 17,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                Text(
+                  "Asisten bank sampah",
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textTertiary,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+              ],
             ),
           ],
         ),
         backgroundColor: AppColors.bgColor,
-        foregroundColor: AppColors.borderColor,
+        foregroundColor: AppColors.textPrimary,
         elevation: 0,
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(3),
-          child: Container(height: 3, color: AppColors.borderColor),
-        ),
+        scrolledUnderElevation: 0,
       ),
       body: Column(
         children: [
+          // Divider halus
+          const Divider(height: 1, color: AppColors.dividerColor),
+
           // Area pesan
           Expanded(
             child: _messages.isEmpty
                 ? _buildEmptyState()
                 : ListView.builder(
                     controller: _scrollController,
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(20),
                     itemCount: _messages.length,
                     itemBuilder: (context, index) {
                       final msg = _messages[index];
@@ -304,49 +304,58 @@ class _ChatPageState extends State<ChatPage> {
 
           // Area input
           Container(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
             decoration: const BoxDecoration(
               color: AppColors.bgColor,
               border: Border(
-                top: BorderSide(color: AppColors.borderColor, width: 3),
+                top: BorderSide(color: AppColors.dividerColor, width: 1),
               ),
             ),
             child: Row(
               children: [
-                // Input field neobrutalism
+                // Input field
                 Expanded(
                   child: Container(
                     decoration: BoxDecoration(
                       color: AppColors.cardColor,
-                      border: Border.all(
-                        color: AppColors.borderColor,
-                        width: 2.5,
-                      ),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(20),
                       boxShadow: const [
                         BoxShadow(
-                          color: AppColors.borderColor,
-                          offset: Offset(3, 3),
-                          blurRadius: 0,
+                          color: AppColors.shadowColor,
+                          blurRadius: 8,
+                          offset: Offset(0, 2),
                         ),
                       ],
                     ),
                     child: TextField(
                       controller: _controller,
                       style: const TextStyle(
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w400,
                         fontSize: 14,
-                        color: AppColors.borderColor,
+                        color: AppColors.textPrimary,
                       ),
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         hintText: "Ketik pertanyaanmu...",
-                        hintStyle: TextStyle(
-                          color: Color(0xFFAAAAAA),
-                          fontWeight: FontWeight.w600,
+                        hintStyle: const TextStyle(
+                          color: AppColors.textTertiary,
+                          fontWeight: FontWeight.w400,
                         ),
-                        border: InputBorder.none,
-                        contentPadding: EdgeInsets.symmetric(
-                          horizontal: 16,
+                        filled: true,
+                        fillColor: AppColors.cardColor,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(20),
+                          borderSide: BorderSide.none,
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(20),
+                          borderSide: BorderSide.none,
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(20),
+                          borderSide: BorderSide.none,
+                        ),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 20,
                           vertical: 14,
                         ),
                       ),
@@ -355,31 +364,20 @@ class _ChatPageState extends State<ChatPage> {
                   ),
                 ),
                 const SizedBox(width: 10),
-                // Tombol kirim neobrutalism
-                GestureDetector(
-                  onTap: _sendMessage,
-                  child: Container(
-                    width: 50,
-                    height: 50,
-                    decoration: BoxDecoration(
-                      color: AppColors.primaryGreen,
-                      border: Border.all(
-                        color: AppColors.borderColor,
-                        width: 2.5,
+                // Tombol kirim
+                Material(
+                  color: AppColors.primaryGreen,
+                  borderRadius: BorderRadius.circular(16),
+                  child: InkWell(
+                    onTap: _sendMessage,
+                    borderRadius: BorderRadius.circular(16),
+                    child: const Padding(
+                      padding: EdgeInsets.all(14),
+                      child: Icon(
+                        Icons.send_rounded,
+                        color: Colors.white,
+                        size: 20,
                       ),
-                      borderRadius: BorderRadius.circular(12),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: AppColors.borderColor,
-                          offset: Offset(3, 3),
-                          blurRadius: 0,
-                        ),
-                      ],
-                    ),
-                    child: const Icon(
-                      Icons.send_rounded,
-                      color: Colors.white,
-                      size: 22,
                     ),
                   ),
                 ),

@@ -17,13 +17,16 @@ class _DashboardPageState extends State<DashboardPage> {
   List<dynamic> allSampah = [];
   List<dynamic> filteredSampah = [];
   final TextEditingController searchController = TextEditingController();
+  bool _isRefreshing = false;
 
   void refreshData() async {
+    setState(() => _isRefreshing = true);
     final data = await ApiService().fetchSampah();
     if (mounted) {
       setState(() {
         allSampah = data;
         filteredSampah = data;
+        _isRefreshing = false;
       });
     }
   }
@@ -41,13 +44,16 @@ class _DashboardPageState extends State<DashboardPage> {
   }
 
   void _confirmLogout(BuildContext context) {
-    showDialog(
+    showModalBottomSheet(
       context: context,
-      builder: (ctx) => _buildNeoBrutalDialog(
-        title: "LOGOUT",
-        content: "Apakah yakin ingin keluar dari aplikasi?",
-        confirmText: "KELUAR",
-        confirmColor: AppColors.accentPink,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => _buildBottomSheetDialog(
+        icon: Icons.logout_rounded,
+        iconColor: AppColors.accentRose,
+        title: "Keluar dari Aplikasi?",
+        subtitle: "Anda perlu login kembali untuk mengakses data.",
+        confirmText: "Keluar",
+        confirmColor: AppColors.accentRose,
         onConfirm: () async {
           final prefs = await SharedPreferences.getInstance();
           await prefs.remove('token');
@@ -60,13 +66,16 @@ class _DashboardPageState extends State<DashboardPage> {
   }
 
   void _confirmDelete(int id, String nama) {
-    showDialog(
+    showModalBottomSheet(
       context: context,
-      builder: (ctx) => _buildNeoBrutalDialog(
-        title: "HAPUS DATA",
-        content: "Apakah yakin ingin menghapus '$nama'?",
-        confirmText: "HAPUS",
-        confirmColor: AppColors.accentPink,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => _buildBottomSheetDialog(
+        icon: Icons.delete_outline_rounded,
+        iconColor: AppColors.accentRose,
+        title: "Hapus Data?",
+        subtitle: "\"$nama\" akan dihapus secara permanen.",
+        confirmText: "Hapus",
+        confirmColor: AppColors.accentRose,
         onConfirm: () async {
           bool success = await ApiService().deleteSampah(id);
           if (ctx.mounted) {
@@ -75,21 +84,27 @@ class _DashboardPageState extends State<DashboardPage> {
               refreshData();
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: const Text(
-                    "✓ Data berhasil dihapus",
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black,
-                    ),
+                  content: const Row(
+                    children: [
+                      Icon(
+                        Icons.check_circle_outline,
+                        color: Colors.white,
+                        size: 20,
+                      ),
+                      SizedBox(width: 12),
+                      Text(
+                        "Data berhasil dihapus",
+                        style: TextStyle(
+                          fontWeight: FontWeight.w500,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ],
                   ),
-                  backgroundColor: AppColors.accentPink,
+                  backgroundColor: AppColors.primaryGreen,
                   behavior: SnackBarBehavior.floating,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                    side: const BorderSide(
-                      color: AppColors.borderColor,
-                      width: 2,
-                    ),
+                    borderRadius: BorderRadius.circular(12),
                   ),
                 ),
               );
@@ -100,125 +115,117 @@ class _DashboardPageState extends State<DashboardPage> {
     );
   }
 
-  Widget _buildNeoBrutalDialog({
+  Widget _buildBottomSheetDialog({
+    required IconData icon,
+    required Color iconColor,
     required String title,
-    required String content,
+    required String subtitle,
     required String confirmText,
     required Color confirmColor,
     required VoidCallback onConfirm,
   }) {
-    return Dialog(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: AppColors.borderColor, width: 3),
+    return Container(
+      padding: const EdgeInsets.fromLTRB(28, 8, 28, 32),
+      decoration: const BoxDecoration(
+        color: AppColors.cardColor,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
-      child: Container(
-        padding: const EdgeInsets.all(24),
-        decoration: BoxDecoration(
-          color: AppColors.cardColor,
-          borderRadius: BorderRadius.circular(14),
-          boxShadow: const [
-            BoxShadow(
-              color: AppColors.borderColor,
-              offset: Offset(5, 5),
-              blurRadius: 0,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Handle bar
+          Container(
+            width: 40,
+            height: 4,
+            decoration: BoxDecoration(
+              color: AppColors.dividerColor,
+              borderRadius: BorderRadius.circular(2),
             ),
-          ],
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              title,
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w900,
-                color: AppColors.borderColor,
-              ),
+          ),
+          const SizedBox(height: 24),
+
+          // Icon
+          Container(
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(
+              color: iconColor.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(16),
             ),
-            const SizedBox(height: 12),
-            Text(
-              content,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: Color(0xFF666666),
-              ),
+            child: Icon(icon, color: iconColor, size: 28),
+          ),
+          const SizedBox(height: 20),
+
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textPrimary,
             ),
-            const SizedBox(height: 24),
-            Row(
-              children: [
-                Expanded(
-                  child: GestureDetector(
-                    onTap: () => Navigator.pop(context),
-                    child: Container(
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: AppColors.bgColor,
-                        border: Border.all(
-                          color: AppColors.borderColor,
-                          width: 2,
-                        ),
-                        borderRadius: BorderRadius.circular(10),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: AppColors.borderColor,
-                            offset: Offset(2, 2),
-                            blurRadius: 0,
-                          ),
-                        ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            subtitle,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 14,
+              color: AppColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 28),
+
+          Row(
+            children: [
+              // Tombol batal
+              Expanded(
+                child: SizedBox(
+                  height: 48,
+                  child: OutlinedButton(
+                    onPressed: () => Navigator.pop(context),
+                    style: OutlinedButton.styleFrom(
+                      side: const BorderSide(color: AppColors.dividerColor),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
                       ),
-                      child: const Center(
-                        child: Text(
-                          "BATAL",
-                          style: TextStyle(
-                            fontWeight: FontWeight.w800,
-                            fontSize: 13,
-                          ),
-                        ),
+                    ),
+                    child: const Text(
+                      "Batal",
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textSecondary,
                       ),
                     ),
                   ),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: GestureDetector(
-                    onTap: onConfirm,
-                    child: Container(
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: confirmColor,
-                        border: Border.all(
-                          color: AppColors.borderColor,
-                          width: 2,
-                        ),
-                        borderRadius: BorderRadius.circular(10),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: AppColors.borderColor,
-                            offset: Offset(2, 2),
-                            blurRadius: 0,
-                          ),
-                        ],
+              ),
+              const SizedBox(width: 12),
+              // Tombol konfirmasi
+              Expanded(
+                child: SizedBox(
+                  height: 48,
+                  child: ElevatedButton(
+                    onPressed: onConfirm,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: confirmColor,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
                       ),
-                      child: Center(
-                        child: Text(
-                          confirmText,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w800,
-                            fontSize: 13,
-                            color: Colors.white,
-                          ),
-                        ),
+                    ),
+                    child: Text(
+                      confirmText,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
                       ),
                     ),
                   ),
                 ),
-              ],
-            ),
-          ],
-        ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -239,276 +246,377 @@ class _DashboardPageState extends State<DashboardPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.bgColor,
-      appBar: AppBar(
-        title: Row(
+      body: SafeArea(
+        child: Column(
           children: [
-            Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                color: AppColors.primaryGreen,
-                border: Border.all(color: AppColors.borderColor, width: 2),
-                borderRadius: BorderRadius.circular(8),
-                boxShadow: const [
-                  BoxShadow(
-                    color: AppColors.borderColor,
-                    offset: Offset(2, 2),
-                    blurRadius: 0,
-                  ),
-                ],
-              ),
-              child: const Icon(Icons.recycling, size: 18, color: Colors.white),
-            ),
-            const SizedBox(width: 12),
-            const Text(
-              "BANK SAMPAH",
-              style: TextStyle(
-                fontWeight: FontWeight.w900,
-                fontSize: 18,
-                letterSpacing: 1,
-              ),
-            ),
-          ],
-        ),
-        backgroundColor: AppColors.bgColor,
-        foregroundColor: AppColors.borderColor,
-        elevation: 0,
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: GestureDetector(
-              onTap: () => _confirmLogout(context),
-              child: Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: AppColors.accentPink,
-                  border: Border.all(color: AppColors.borderColor, width: 2),
-                  borderRadius: BorderRadius.circular(8),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: AppColors.borderColor,
-                      offset: Offset(2, 2),
-                      blurRadius: 0,
-                    ),
-                  ],
-                ),
-                child: const Icon(Icons.logout, size: 18, color: Colors.white),
-              ),
-            ),
-          ),
-        ],
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(3),
-          child: Container(height: 3, color: AppColors.borderColor),
-        ),
-      ),
-      body: Column(
-        children: [
-          // Search bar neobrutalism
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Container(
-              decoration: BoxDecoration(
-                color: AppColors.cardColor,
-                border: Border.all(color: AppColors.borderColor, width: 2.5),
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: const [
-                  BoxShadow(
-                    color: AppColors.borderColor,
-                    offset: Offset(4, 4),
-                    blurRadius: 0,
-                  ),
-                ],
-              ),
-              child: TextField(
-                controller: searchController,
-                onChanged: filterData,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w600,
-                  fontSize: 14,
-                ),
-                decoration: const InputDecoration(
-                  hintText: "Cari jenis sampah...",
-                  hintStyle: TextStyle(
-                    color: Color(0xFFAAAAAA),
-                    fontWeight: FontWeight.w600,
-                  ),
-                  prefixIcon: Icon(Icons.search, color: AppColors.borderColor),
-                  border: InputBorder.none,
-                  contentPadding: EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 14,
-                  ),
-                ),
-              ),
-            ),
-          ),
-
-          // Header jumlah data
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.accentYellow,
-                    border: Border.all(color: AppColors.borderColor, width: 2),
-                    borderRadius: BorderRadius.circular(8),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: AppColors.borderColor,
-                        offset: Offset(2, 2),
-                        blurRadius: 0,
+            // === CUSTOM HEADER ===
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+              child: Row(
+                children: [
+                  // Logo kecil
+                  Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [AppColors.primaryGreen, AppColors.primaryDark],
                       ),
-                    ],
-                  ),
-                  child: Text(
-                    "${filteredSampah.length} DATA",
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w900,
-                      fontSize: 12,
-                      letterSpacing: 1,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: const Icon(
+                      Icons.recycling,
+                      size: 22,
+                      color: Colors.white,
                     ),
                   ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-
-          // List data
-          Expanded(
-            child: filteredSampah.isEmpty
-                ? Center(
+                  const SizedBox(width: 14),
+                  const Expanded(
                     child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Container(
-                          width: 70,
-                          height: 70,
-                          decoration: BoxDecoration(
-                            color: AppColors.bgColor,
-                            border: Border.all(
-                              color: AppColors.borderColor,
-                              width: 3,
-                            ),
-                            borderRadius: BorderRadius.circular(14),
-                            boxShadow: const [
-                              BoxShadow(
-                                color: AppColors.borderColor,
-                                offset: Offset(4, 4),
-                                blurRadius: 0,
-                              ),
-                            ],
-                          ),
-                          child: const Icon(
-                            Icons.inbox_outlined,
-                            size: 36,
-                            color: AppColors.borderColor,
+                        Text(
+                          "Bank Sampah",
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textPrimary,
+                            letterSpacing: -0.3,
                           ),
                         ),
-                        const SizedBox(height: 14),
-                        const Text(
-                          "Belum ada data",
+                        Text(
+                          "Kelola data sampah Anda",
                           style: TextStyle(
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF888888),
-                            fontSize: 14,
+                            fontSize: 13,
+                            color: AppColors.textTertiary,
                           ),
                         ),
                       ],
                     ),
-                  )
-                : ListView.builder(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    itemCount: filteredSampah.length,
-                    itemBuilder: (context, index) {
-                      final item = filteredSampah[index];
-                      return _buildSampahCard(item);
-                    },
                   ),
-          ),
-        ],
+                  // Tombol Logout
+                  Material(
+                    color: AppColors.surfaceColor,
+                    borderRadius: BorderRadius.circular(12),
+                    child: InkWell(
+                      onTap: () => _confirmLogout(context),
+                      borderRadius: BorderRadius.circular(12),
+                      child: const Padding(
+                        padding: EdgeInsets.all(10),
+                        child: Icon(
+                          Icons.logout_rounded,
+                          size: 20,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+
+            // === BENTO STATS ROW ===
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Row(
+                children: [
+                  // Card: Total Data
+                  Expanded(
+                    child: Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: AppColors.cardColor,
+                        borderRadius: BorderRadius.circular(20),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: AppColors.shadowColor,
+                            blurRadius: 20,
+                            offset: Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 42,
+                            height: 42,
+                            decoration: BoxDecoration(
+                              color: AppColors.primaryGreen.withValues(
+                                alpha: 0.1,
+                              ),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: const Icon(
+                              Icons.inventory_2_outlined,
+                              color: AppColors.primaryGreen,
+                              size: 22,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  "${allSampah.length}",
+                                  style: const TextStyle(
+                                    fontSize: 22,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.textPrimary,
+                                  ),
+                                ),
+                                const Text(
+                                  "Total Data",
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: AppColors.textTertiary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  // Card: Hasil Filter
+                  Expanded(
+                    child: Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: AppColors.cardColor,
+                        borderRadius: BorderRadius.circular(20),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: AppColors.shadowColor,
+                            blurRadius: 20,
+                            offset: Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 42,
+                            height: 42,
+                            decoration: BoxDecoration(
+                              color: AppColors.accentAmber.withValues(
+                                alpha: 0.1,
+                              ),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: const Icon(
+                              Icons.filter_list_rounded,
+                              color: AppColors.accentAmber,
+                              size: 22,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  "${filteredSampah.length}",
+                                  style: const TextStyle(
+                                    fontSize: 22,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.textPrimary,
+                                  ),
+                                ),
+                                const Text(
+                                  "Ditampilkan",
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: AppColors.textTertiary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // === SEARCH BAR ===
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: AppColors.cardColor,
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: AppColors.shadowColor,
+                      blurRadius: 12,
+                      offset: Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: TextField(
+                  controller: searchController,
+                  onChanged: filterData,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w500,
+                    fontSize: 14,
+                    color: AppColors.textPrimary,
+                  ),
+                  decoration: InputDecoration(
+                    hintText: "Cari jenis sampah...",
+                    prefixIcon: const Icon(
+                      Icons.search_rounded,
+                      color: AppColors.textTertiary,
+                    ),
+                    filled: true,
+                    fillColor: AppColors.cardColor,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: BorderSide.none,
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: BorderSide.none,
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: const BorderSide(
+                        color: AppColors.primaryGreen,
+                        width: 1.5,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // === LIST DATA ===
+            Expanded(
+              child: _isRefreshing
+                  ? const Center(
+                      child: CircularProgressIndicator(
+                        color: AppColors.primaryGreen,
+                        strokeWidth: 2.5,
+                      ),
+                    )
+                  : filteredSampah.isEmpty
+                  ? _buildEmptyState()
+                  : ListView.builder(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      itemCount: filteredSampah.length,
+                      itemBuilder: (context, index) {
+                        final item = filteredSampah[index];
+                        return _buildSampahCard(item);
+                      },
+                    ),
+            ),
+          ],
+        ),
       ),
-      // FAB neobrutalism
+
+      // === FABs ===
       floatingActionButton: Column(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
           // Tombol Chat
-          GestureDetector(
-            onTap: () => Navigator.push(
+          FloatingActionButton.small(
+            heroTag: "chat",
+            onPressed: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const ChatPage()),
             ),
-            child: Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                color: AppColors.accentBlue,
-                border: Border.all(color: AppColors.borderColor, width: 2.5),
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: const [
-                  BoxShadow(
-                    color: AppColors.borderColor,
-                    offset: Offset(3, 3),
-                    blurRadius: 0,
-                  ),
-                ],
-              ),
-              child: const Icon(Icons.smart_toy, size: 22, color: Colors.white),
+            backgroundColor: AppColors.accentBlue,
+            elevation: 4,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: const Icon(
+              Icons.smart_toy_outlined,
+              size: 20,
+              color: Colors.white,
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           // Tombol Tambah
-          GestureDetector(
-            onTap: () async {
+          FloatingActionButton(
+            heroTag: "add",
+            onPressed: () async {
               bool? added = await Navigator.push(
                 context,
                 MaterialPageRoute(builder: (_) => const SampahFormPage()),
               );
               if (added == true) refreshData();
             },
-            child: Container(
-              width: 56,
-              height: 56,
-              decoration: BoxDecoration(
-                color: AppColors.primaryGreen,
-                border: Border.all(color: AppColors.borderColor, width: 3),
-                borderRadius: BorderRadius.circular(14),
-                boxShadow: const [
-                  BoxShadow(
-                    color: AppColors.borderColor,
-                    offset: Offset(4, 4),
-                    blurRadius: 0,
-                  ),
-                ],
-              ),
-              child: const Icon(Icons.add, size: 28, color: Colors.white),
+            backgroundColor: AppColors.primaryGreen,
+            elevation: 6,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(18),
             ),
+            child: const Icon(Icons.add_rounded, size: 28, color: Colors.white),
           ),
         ],
       ),
     );
   }
 
+  // === WIDGET: Empty State ===
+  Widget _buildEmptyState() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            width: 72,
+            height: 72,
+            decoration: BoxDecoration(
+              color: AppColors.surfaceColor,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: const Icon(
+              Icons.inbox_outlined,
+              size: 36,
+              color: AppColors.textTertiary,
+            ),
+          ),
+          const SizedBox(height: 16),
+          const Text(
+            "Belum ada data",
+            style: TextStyle(
+              fontWeight: FontWeight.w600,
+              color: AppColors.textSecondary,
+              fontSize: 15,
+            ),
+          ),
+          const SizedBox(height: 6),
+          const Text(
+            "Tap + untuk menambahkan sampah baru",
+            style: TextStyle(color: AppColors.textTertiary, fontSize: 13),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // === WIDGET: Sampah Card ===
   Widget _buildSampahCard(Map<String, dynamic> item) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 14),
-      padding: const EdgeInsets.all(12),
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: AppColors.cardColor,
-        border: Border.all(color: AppColors.borderColor, width: 2.5),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(20),
         boxShadow: const [
           BoxShadow(
-            color: AppColors.borderColor,
-            offset: Offset(4, 4),
-            blurRadius: 0,
+            color: AppColors.shadowColor,
+            blurRadius: 16,
+            offset: Offset(0, 4),
           ),
         ],
       ),
@@ -516,26 +624,25 @@ class _DashboardPageState extends State<DashboardPage> {
         children: [
           // Gambar
           Container(
-            width: 60,
-            height: 60,
+            width: 56,
+            height: 56,
             decoration: BoxDecoration(
-              border: Border.all(color: AppColors.borderColor, width: 2),
-              borderRadius: BorderRadius.circular(10),
+              color: AppColors.surfaceColor,
+              borderRadius: BorderRadius.circular(16),
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(16),
               child: item['pic'] != null
                   ? Image.network(
                       "${ApiService().baseUrl}/uploads/${item['pic']}",
                       fit: BoxFit.cover,
+                      width: 56,
+                      height: 56,
                     )
-                  : Container(
-                      color: AppColors.accentYellow.withValues(alpha: 0.3),
-                      child: const Icon(
-                        Icons.recycling,
-                        color: AppColors.primaryGreen,
-                        size: 28,
-                      ),
+                  : const Icon(
+                      Icons.recycling,
+                      color: AppColors.primaryGreen,
+                      size: 26,
                     ),
             ),
           ),
@@ -545,24 +652,31 @@ class _DashboardPageState extends State<DashboardPage> {
             child: Text(
               item['nama_sampah'] ?? '',
               style: const TextStyle(
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w600,
                 fontSize: 15,
-                color: AppColors.borderColor,
+                color: AppColors.textPrimary,
               ),
             ),
           ),
-          // Action buttons
-          _buildActionBtn(Icons.edit, AppColors.accentBlue, () async {
-            bool? updated = await Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => SampahFormPage(sampah: item)),
-            );
-            if (updated == true) refreshData();
-          }),
           const SizedBox(width: 8),
+          // Action buttons
           _buildActionBtn(
-            Icons.delete_outline,
-            AppColors.accentPink,
+            Icons.edit_outlined,
+            AppColors.accentBlue.withValues(alpha: 0.1),
+            AppColors.accentBlue,
+            () async {
+              bool? updated = await Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => SampahFormPage(sampah: item)),
+              );
+              if (updated == true) refreshData();
+            },
+          ),
+          const SizedBox(width: 6),
+          _buildActionBtn(
+            Icons.delete_outline_rounded,
+            AppColors.accentRose.withValues(alpha: 0.1),
+            AppColors.accentRose,
             () => _confirmDelete(item['id'], item['nama_sampah']),
           ),
         ],
@@ -570,25 +684,23 @@ class _DashboardPageState extends State<DashboardPage> {
     );
   }
 
-  Widget _buildActionBtn(IconData icon, Color color, VoidCallback onTap) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 36,
-        height: 36,
-        decoration: BoxDecoration(
-          color: color,
-          border: Border.all(color: AppColors.borderColor, width: 2),
-          borderRadius: BorderRadius.circular(8),
-          boxShadow: const [
-            BoxShadow(
-              color: AppColors.borderColor,
-              offset: Offset(2, 2),
-              blurRadius: 0,
-            ),
-          ],
+  // === WIDGET: Action Button ===
+  Widget _buildActionBtn(
+    IconData icon,
+    Color bgColor,
+    Color iconColor,
+    VoidCallback onTap,
+  ) {
+    return Material(
+      color: bgColor,
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.all(8),
+          child: Icon(icon, size: 20, color: iconColor),
         ),
-        child: Icon(icon, size: 18, color: Colors.white),
       ),
     );
   }
